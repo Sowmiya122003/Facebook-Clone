@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AuthController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function login()
+    {
+        if(Auth::check()){    #check whether any user is logged in . if anyone logged in it returns true
+            return redirect()->route('user.index');   #after logged in it redirects to user.index route
+        }
+        return view('auth.login');  #if not logged it dispalys login form
+    }
+
+    public function loginAttempt(Request $request)
+    {
+        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {  #after login form submitted it will check wther the email and password are matches the values in db
+            return redirect()->route('user.index'); #if true it redirect to index in usercontroller
+        }
+        session()->flash("error", 'Invalid Email/Password');  #if false it display the error message
+        return redirect()->back(); #goes to the before page
+    }
+    public function logout()
+    {
+        Auth::logout();   #to logout the user
+        return redirect()->route('auth.login');  # after logging out redirects to login page
+    }
+
+    public function register(){
+        if(Auth::check()){      #checks whether user is logged in or not
+            return redirect()->route('user.index');  # if logged in  goes to the index in usercontroller
+        }
+        return view('auth.signup'); #if logged out it display the singup form
+    }
+
+
+    public function registerAttempt(Request $request)
+    {
+        $validated = $request->validate([    #when the new user fills the signup form the request comes here and goes into validation to store in database
+            'name' => 'required|min:6',   #not null, minimum length is 6
+            'email' => 'required|email|unique:users,email', #not null , unique-> this email should not be already present in db , email-> the text should contain @,.com a perfect email id
+            'password' => 'required|min:6|max:12',  #not null , minimum length is 6 , maximum length is 12
+            // 'age' => 'required|integer',  #integer->1,2,3,4  numeric->9.8,0.9
+            'address' => 'required',
+            'date_of_birth' => 'required'
+        ],[
+            'email.required'=>"Email field needed",       #if not emaild is entered and submited this error msg will be displayed
+            'email.unique'=> "We already have this email in our db" #if  emaild is already present in db and submited this error msg will be displayed
+        ]);
+        $validated['age'] = Carbon::parse($request->date_of_birth)->age;
+
+        User::create($validated);   #after validating it creates a new row and store in user table
+        return redirect()->route('auth.login');  #after signup it redirects to login page
+    }
+   
+}
