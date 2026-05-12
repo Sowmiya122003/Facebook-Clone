@@ -1,5 +1,6 @@
 @extends('layouts.master')
 <div style="width: 430px; margin:40px auto; border-radius: 10px;box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);">
+    <h4 style="text-align: center; color: #3282f9;">Login</h4>
     <form class="row g-3" action="{{ route('auth.attempt') }}" method="POST">
         @csrf
         <div class="col-md-12">

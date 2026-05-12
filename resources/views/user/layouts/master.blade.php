@@ -29,10 +29,10 @@
             </li>
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
-                    aria-expanded="false">{{ $user->name }}</a>
+                    aria-expanded="false">{{ auth()->user()->name }}</a>
                 <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="{{ route('user.edit', $user->id) }}">Edit Profile</a></li>
-                    <li><a class="dropdown-item" href="{{ route('user.create') }}">Add New Post</a></li>
+                    <li><a class="dropdown-item" href="{{ route('user.edit', auth()->user()->id) }}">Edit Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ route('post.create') }}">Add New Post</a></li>
                     {{-- <li><a class="dropdown-item" href="#">Edit Post</a></li> --}}
                     <li>
                         <hr class="dropdown-divider">

@@ -12,8 +12,8 @@ use App\Http\Controllers\AuthController;
 Route::middleware('auth')->group(function () {  #checks whether the user is logged in or not
 
 
-    Route::resource('user', Usercontroller::class);  #return to the all resource method  of Usercontroller.php
     Route::resource('post',PostController::class);
+    Route::resource('user', Usercontroller::class);  #return to the all resource method  of Usercontroller.php
 
     // Route::get('/details/{id}',[Usercontroller::class,'show'])->name('user.details');
     // Route::post('/update/{id}',[Usercontroller::class, 'update']) ->name('user.update');

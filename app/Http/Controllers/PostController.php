@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\Post;
 use Auth;
+use File;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
@@ -12,9 +13,11 @@ class PostController extends Controller
      */
     public function index()
     {
+        $user=Auth::user();
         $posts = Post::where('user_id',auth()->id())->orwhere('visibility','=',0)->get();
         return view('user.dashboard',[
-            'post'=> $posts
+            'post'=> $posts,
+            'user' => $user
         ]);
     }
 
@@ -24,6 +27,7 @@ class PostController extends Controller
     public function create()
     {
          $user = Auth::user();
+        //  dd($user);
         return view('user.posts.create',['user' =>$user]);
     }
 
@@ -52,7 +56,7 @@ class PostController extends Controller
             'attachment' => 'uploads/'.$file_name
         ];
         Post::create($post);
-        return redirect()->route('user.index');
+        return redirect()->route('post.index');
     }
 
     /**
@@ -68,8 +72,12 @@ class PostController extends Controller
      */
     public function edit(string $id)
     {
-        $post =Post::where('id',$id)->first();
-        return view('user.posts.update',['post' => $post]);
+
+        $post =Post::where('id',$id)->where('user_id',auth()->user()->id)->first();
+        if($post){
+            return view('user.posts.edit',['post' => $post]);
+        }
+        return redirect()->back();
     }
 
     /**
@@ -77,7 +85,35 @@ class PostController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $validated = $request->validate(
+            [
+                'description' => 'required',
+                'attachment' => 'required',
+            ]
+        );
+        try{
+            \DB::beginTransaction();
+            if ($request->hasFile('attachment')){
+                $original_name = $request->attachment->getClientOriginalName();
+                $file_name = time().'.'.$original_name;
+                $request->file('attachment')->move(public_path('/uploads'),$file_name);
+            }
+            $post_update=[
+                'description' => $request->description,
+                'attachment' => $file_name,
+                'visibility' => (bool) $request->visibility
+
+            ];
+            Post::where('id',$id)->update($post_update);
+            session()->flash('success', "Post updated successfully");
+            \DB::commit();
+        }catch(\Exception $e){
+            \DB::rollBack();
+            \Log::info($e->getMessage());
+            session()->flash('error', "Something went wrong!");
+            return redirect()->back();
+        }
+        return redirect()->back();
     }
 
     /**
@@ -85,6 +121,14 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $post = Post::where('id',$id)->where('user_id',auth()->user()->id)->first();
+        if($post){
+            $file_path = public_path('uploads').$post->attachment;
+            if (File::exists($file_path)){
+                File::delete($file_path);
+            }
+            Post::delete();
+        }
+        return redirect('/post');
     }
 }

@@ -18,12 +18,12 @@ class Usercontroller extends Controller
      */
     public function index()
     {
-        $user = Auth::user();  #to get the values of the user who logged in
-        // dd($user->posts()->where('visibility', 0)->get()->toArray());
+        // $user = Auth::user();  #to get the values of the user who logged in
+        // // dd($user->posts()->where('visibility', 0)->get()->toArray());
 
-        return view('user.dashboard', [  # returning to dashboard page
-            'user' => $user , #the values are stored in user variable
-            ]);
+        // return view('user.dashboard', [  # returning to dashboard page
+        //     'user' => $user , #the values are stored in user variable
+        //     ]);
     }
     /**
      * Show the form for creating a new resource.
@@ -37,7 +37,7 @@ class Usercontroller extends Controller
      */
     public function store(Request $request)
     {
-        
+
     }
 
     /**

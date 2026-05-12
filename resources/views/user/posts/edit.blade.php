@@ -1,32 +1,32 @@
 @extends('user.layouts.master')
-@section('dashboard-content')
-@extends('user.layouts.master')
 
 
 @section('dashboard-content')
     <div class="container">
-        <form method="POST" action="{{ route('user.store') }}" id="create-post" enctype="multipart/form-data">
-            {{-- <h4>Create post</h4> --}}
+        <form method="POST" action="{{ route('post.update', $post->id) }}" id="create-post" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+            <h4 style="text-align: center">Edit Post</h4>
             <div class="row">
                 <div class="mb-3 col-12" >
-                    <textarea class="form-control" id="description" name="description" rows="3" value="{{$post}}"></textarea>
-                </div>
+                   <textarea class="form-control" id="description" name="description" rows="3" >{{ $post->description }}</textarea>
+                 </div>
                 <div class="mb-3 col-12 ">
                     <div class="post_attachment">
                         <input type="file" id="attachment" name="attachment" accept="image/*"/>
-                        <small class="text-muted image_text" >Drop or pick the image</small>
-                        <img src="" alt="" id="post_preview" style="display: none"/>
+                        <small class="text-muted image_text" @if(!empty($post->attachment)) style="display:none" @endif >Drop or pick the image</small>
+                        <img src="{{ asset($post->attachment) }}" alt="" id="post_preview" @if(empty($post->attachment)) style="display:none" @endif />
                     </div>
                 </div>
                 <div class="mb-3 col-12">
 
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="visibility" name="visibility" checked>
+                        <input class="form-check-input" type="checkbox" role="switch" id="visibility" name="visibility" @checked($post->visibility==1)>
                         <label class="form-check-label" for="visibility">is Public?</label>
                     </div>
                 </div>
                 <div class="mb-3 col-12 d-flex justify-content-end">
-                    <button type="submit" class="btn btn-primary">Post</button>
+                    <button type="submit" class="btn btn-primary">Edit</button>
                 </div>
             </div>
         </form>
@@ -89,10 +89,6 @@
     });
 </script>
 @endpush
-
-@endsection
-
-
 
 
 

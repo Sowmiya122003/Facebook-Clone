@@ -3,7 +3,8 @@
 
 @section('dashboard-content')
     <div class="container">
-        <form method="POST" action="{{ route('user.store') }}" id="create-post" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('post.store') }}" id="create-post" enctype="multipart/form-data">
+            @csrf
             <h4 style="text-align: center">Create post</h4>
             <div class="row">
                 <div class="mb-3 col-12" >
