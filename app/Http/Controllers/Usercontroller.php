@@ -10,6 +10,7 @@ use App\Models\Post;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use League\Flysystem\Visibility;
+use Mail;
 use Ramsey\Uuid\Type\Integer;
 class Usercontroller extends Controller
 {
@@ -89,9 +90,9 @@ class Usercontroller extends Controller
 
         User::where('id',$id)->update($user_update);
 
-        return redirect()->route('user.index');
+        return redirect()->route('post.index');
     }
-
+    
     /**
      * Remove the specified resource from storage.
      */

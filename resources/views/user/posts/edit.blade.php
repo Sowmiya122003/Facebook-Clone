@@ -3,6 +3,7 @@
 
 @section('dashboard-content')
     <div class="container">
+
         <form method="POST" action="{{ route('post.update', $post->id) }}" id="create-post" enctype="multipart/form-data">
             @csrf
             @method('PUT')
